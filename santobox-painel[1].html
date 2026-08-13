@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santobox — Painel Operacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --bg-panel:#141416;
+    --bg-panel-2:#1b1b1e;
+    --line:#2a2a2e;
+    --red:#d0161c;
+    --red-dark:#8c1010;
+    --red-glow:rgba(208,22,28,.35);
+    --black:#0a0a0b;
+    --text:#f3efe9;
+    --text-dim:#a6a29c;
+    --text-faint:#6f6b67;
+    --gold:#c9a15a;
+    --ok:#3fae5c;
+    --display:'Baloo 2', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top left, rgba(208,22,28,.08), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--red); color:#fff; }
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb{ background:#333; border-radius:4px; }
+
+  .app{ display:flex; min-height:100vh; }
+
+  /* ---------- SIDEBAR / LOGO ---------- */
+  .sidebar{
+    width:230px; flex-shrink:0; background:#000;
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{ padding:22px 18px 18px; border-bottom:1px solid var(--line); }
+  .brand-row{ display:flex; align-items:center; gap:12px; }
+  .logo-badge{ width:46px; height:46px; flex-shrink:0; border-radius:50%; overflow:hidden; box-shadow:0 0 0 1px rgba(208,22,28,.6), 0 3px 10px rgba(0,0,0,.5); }
+  .logo-badge img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .brand-word{ font-family:var(--display); font-weight:700; font-size:20px; letter-spacing:.3px; color:#fff; text-transform:uppercase; }
+  .brand-word b{ color:var(--red); }
+  .brand-tag{
+    font-family:var(--display); font-weight:600; font-size:11px; color:var(--text-dim);
+    margin-top:10px; display:flex; align-items:center; gap:6px; letter-spacing:.3px;
+  }
+  .brand-tag .spark{ color:var(--red); font-size:11px; }
+
+  nav{ padding:14px 10px; display:flex; flex-direction:column; gap:2px; flex:1; overflow-y:auto; }
+  .nav-btn{
+    display:flex; align-items:center; gap:10px;
+    background:none; border:none; color:var(--text-dim);
+    font-family:var(--body); font-size:13px; font-weight:500;
+    padding:9px 12px; border-radius:6px; cursor:pointer; text-align:left;
+    border-left:3px solid transparent; transition:.15s;
+  }
+  .nav-btn .num{ font-family:var(--mono); font-size:10.5px; color:var(--text-faint); width:16px; }
+  .nav-btn:hover{ background:var(--bg-panel); color:var(--text); }
+  .nav-btn.active{ background:var(--bg-panel); color:#fff; border-left-color:var(--red); }
+  .nav-btn.active .num{ color:var(--red); }
+  .sidebar-foot{ padding:12px 18px; border-top:1px solid var(--line); font-size:10px; color:var(--text-faint); line-height:1.5; }
+
+  /* ---------- MAIN ---------- */
+  main{ flex:1; padding:28px 34px 60px; max-width:1220px; }
+  .page-head{ margin-bottom:22px; }
+  .eyebrow{ font-family:var(--mono); font-size:11px; color:var(--red); letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+  .page-head h2{ font-family:var(--display); font-size:28px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+  .page-head p{ color:var(--text-dim); font-size:13.5px; margin-top:4px; max-width:680px; }
+
+  .panel{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:18px; }
+  .panel h3{ font-family:var(--display); font-size:15px; text-transform:uppercase; letter-spacing:.3px; margin-bottom:14px; display:flex; align-items:center; gap:8px;}
+  .panel h3::before{ content:''; width:4px; height:15px; background:var(--red); display:inline-block; border-radius:2px; }
+  .panel-foot{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+
+  .grid{ display:grid; gap:14px; }
+  .grid-2{ grid-template-columns:1fr 1fr; }
+  .grid-3{ grid-template-columns:1fr 1fr 1fr; }
+  .grid-4{ grid-template-columns:repeat(4,1fr); }
+  @media(max-width:900px){ .grid-2,.grid-3,.grid-4{ grid-template-columns:1fr; } .sidebar{width:64px;} .brand-word,.brand-tag,nav .label{display:none;} main{padding:18px;} }
+
+  label{ font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-faint); display:block; margin-bottom:5px; }
+  input, select, textarea{
+    width:100%; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text);
+    padding:9px 11px; border-radius:6px; font-family:var(--body); font-size:13.5px; outline:none;
+  }
+  textarea{ resize:vertical; min-height:64px; }
+  input:focus, select:focus, textarea:focus{ border-color:var(--red); box-shadow:0 0 0 3px var(--red-glow); }
+  input[type=file]{ padding:6px; font-size:12px; }
+
+  .btn{ font-family:var(--body); font-weight:600; font-size:13px; border:none; border-radius:6px; padding:10px 18px; cursor:pointer; transition:.15s; }
+  .btn-primary{ background:var(--red); color:#fff; }
+  .btn-primary:hover{ background:#ea1f26; }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--text-dim); }
+  .btn-ghost:hover{ border-color:var(--red); color:#fff; }
+  .btn-sm{ padding:6px 11px; font-size:12px; }
+  .btn-icon{ background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:13px; }
+  .btn-icon:hover{ color:var(--red); }
+  .btn-block{ width:100%; }
+
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th{ text-align:left; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--text-faint); padding:8px 10px; border-bottom:1px solid var(--line); }
+  td{ padding:10px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tr:hover td{ background:rgba(255,255,255,.02); }
+  .price{ font-family:var(--mono); color:var(--gold); }
+  .empty{ text-align:center; color:var(--text-faint); padding:26px 10px; font-size:13px; }
+
+  .badge{ display:inline-block; font-family:var(--mono); font-size:10.5px; padding:3px 8px; border-radius:20px; text-transform:uppercase; letter-spacing:.5px; }
+  .badge-red{ background:rgba(208,22,28,.15); color:#ff5c60; border:1px solid rgba(208,22,28,.4); }
+  .badge-gold{ background:rgba(201,161,90,.13); color:var(--gold); border:1px solid rgba(201,161,90,.35); }
+  .badge-ok{ background:rgba(63,174,92,.13); color:var(--ok); border:1px solid rgba(63,174,92,.35); }
+
+  .checklist-item{ display:flex; align-items:flex-start; gap:12px; padding:12px 6px; border-bottom:1px solid var(--line); }
+  .checklist-item:last-child{ border-bottom:none; }
+  .checklist-num{ font-family:var(--mono); font-weight:700; font-size:12px; color:var(--red); width:26px; height:26px; border:1px solid var(--red-dark); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .checklist-item strong{ font-size:14px; display:block; }
+  .checklist-item span{ font-size:12.5px; color:var(--text-dim); }
+  .checklist-item .row-btn{ margin-left:auto; }
+
+  .extras-list{ display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; max-height:320px; overflow-y:auto; padding-right:6px;}
+  .extra-row{ display:flex; align-items:center; gap:9px; padding:6px 4px; border-bottom:1px dashed var(--line); font-size:12.5px; }
+  .extra-row input[type=checkbox]{ width:16px; height:16px; accent-color:var(--red); }
+  .extra-row .ex-name{ flex:1; }
+  .extra-row .ex-price{ font-family:var(--mono); color:var(--gold); font-size:12px; }
+
+  .total-strip{ display:flex; justify-content:space-between; align-items:center; background:var(--bg-panel-2); border:1px solid var(--red-dark); border-radius:8px; padding:14px 18px; margin-top:14px; }
+  .total-strip .label{ font-family:var(--display); text-transform:uppercase; letter-spacing:.5px; font-size:13px; color:var(--text-dim); }
+  .total-strip .value{ font-family:var(--mono); font-size:24px; color:#fff; font-weight:700; }
+  .total-strip .value span{ color:var(--red); }
+
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .cal-dow{ font-family:var(--mono); font-size:10px; text-align:center; color:var(--text-faint); padding-bottom:4px; text-transform:uppercase;}
+  .cal-day{ aspect-ratio:1; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:6px; padding:6px; font-size:12px; color:var(--text-dim); cursor:pointer; position:relative; display:flex; flex-direction:column; }
+  .cal-day.empty2{ background:transparent; border:none; cursor:default; }
+  .cal-day:hover:not(.empty2){ border-color:var(--red); }
+  .cal-day.selected{ border-color:var(--red); box-shadow:0 0 0 2px var(--red-glow); }
+  .cal-day .dnum{ font-family:var(--mono); font-weight:600; }
+  .cal-day .dot{ position:absolute; bottom:5px; right:5px; width:6px; height:6px; border-radius:50%; background:var(--red); }
+  .cal-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .cal-nav h4{ font-family:var(--display); text-transform:uppercase; letter-spacing:.5px; font-size:15px; }
+
+  .msg-preview{ background:#0e1a13; border:1px solid #1f3a28; border-radius:10px; padding:16px; font-size:13px; line-height:1.65; white-space:pre-wrap; color:#d8f0dd; }
+  .chip{ padding:6px 13px; border-radius:20px; border:1px solid var(--line); font-size:12px; cursor:pointer; color:var(--text-dim); background:var(--bg-panel-2); }
+  .chip.active{ border-color:var(--red); color:#fff; background:rgba(208,22,28,.12); }
+  .tabs-row{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+
+  .stat-card{ background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .stat-card .k{ font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px; }
+  .stat-card .v{ font-family:var(--display); font-size:25px; margin-top:4px; }
+  .stat-card .v.red{ color:var(--red); }
+  .stat-card .v.gold{ color:var(--gold); }
+
+  .toast{ position:fixed; bottom:22px; right:22px; background:#151517; border:1px solid var(--red); color:#fff; padding:12px 18px; border-radius:8px; font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.5); opacity:0; transform:translateY(8px); transition:.25s; pointer-events:none; z-index:999; }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  .divider{ height:1px; background:var(--line); margin:18px 0; }
+  .hint{ font-size:11.5px; color:var(--text-faint); margin-top:6px; }
+  .row-actions{ display:flex; gap:6px; }
+
+  .bar-row{ display:flex; align-items:center; gap:10px; padding:7px 0; }
+  .bar-row .bl{ width:150px; font-size:12.5px; color:var(--text-dim); flex-shrink:0; }
+  .bar-track{ flex:1; height:9px; background:var(--bg-panel-2); border-radius:6px; overflow:hidden; }
+  .bar-fill{ height:100%; background:linear-gradient(90deg,var(--red-dark),var(--red)); }
+  .bar-row .bv{ width:90px; text-align:right; font-family:var(--mono); font-size:12px; color:var(--gold); flex-shrink:0; }
+
+  .progress-track{ height:8px; background:var(--bg-panel-2); border-radius:5px; overflow:hidden; margin:8px 0; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg,var(--red-dark),var(--red)); }
+
+  .member-card{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:10px; }
+  .member-card .mh{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+  .member-card strong{ font-size:14px; }
+
+  .edit-form{ background:var(--bg-panel-2); border:1px dashed var(--red-dark); border-radius:8px; padding:12px; margin:6px 0; }
+
+  /* ---------- CLIENT PUBLIC PAGE ---------- */
+  .pub-wrap{ min-height:100vh; background:var(--bg); display:flex; justify-content:center; padding:34px 16px; }
+  .pub-card{ width:100%; max-width:520px; }
+  .pub-head{ text-align:center; margin-bottom:22px; }
+  .pub-head .logo-badge{ width:76px; height:76px; margin:0 auto 12px; }
+  .pub-head h1{ font-family:var(--display); color:#fff; font-size:26px; text-transform:uppercase; }
+  .pub-head p{ color:var(--text-dim); font-size:13px; margin-top:4px; }
+  .pub-success{ text-align:center; padding:40px 20px; }
+  .pub-success .ok-badge{ width:60px; height:60px; border-radius:50%; background:rgba(63,174,92,.15); border:1px solid var(--ok); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:26px; color:var(--ok); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   SANTOBOX — PAINEL OPERACIONAL v2
+   Storage: window.storage (shared=true -> visível para toda a equipe)
+========================================================= */
+
+const SECTIONS = [
+  { id:'checklist', num:'00', label:'Checklist' },
+  { id:'clientes', num:'01', label:'Clientes' },
+  { id:'agendamento', num:'02', label:'Agendamento' },
+  { id:'calendario', num:'03', label:'Calendário' },
+  { id:'servicos', num:'04', label:'Serviços & Portes' },
+  { id:'adicionais', num:'05', label:'Mimos Adicionais' },
+  { id:'fidelidade', num:'06', label:'Clube de Fidelidade' },
+  { id:'caixa', num:'07', label:'Caixa' },
+  { id:'dashboards', num:'08', label:'Dashboards' },
+  { id:'mensagens', num:'09', label:'Mensagens' },
+  { id:'linkcliente', num:'10', label:'Link p/ Cliente' },
+  { id:'equipe', num:'11', label:'Equipe' },
+  { id:'config', num:'12', label:'Configurações' },
+];
+
+const PORTES = ['Pequeno','Médio','Grande'];
+const PLANOS_NOMES = ['Santo Batismo','Milagre','Santa Glória','Divino'];
+
+const DEFAULT_SERVICES = [
+  { id:'s1', nome:'Santo Batismo', precos:{ 'Pequeno':29, 'Médio':39, 'Grande':49 } },
+  { id:'s2', nome:'Milagre', precos:{ 'Pequeno':39, 'Médio':49, 'Grande':59 } },
+  { id:'s3', nome:'Santa Glória', precos:{ 'Pequeno':49, 'Médio':59, 'Grande':69 } },
+  { id:'s4', nome:'Divino', precos:{ 'Pequeno':59, 'Médio':69, 'Grande':79 } },
+];
+
+const DEFAULT_PLANOS = {
+  'Santo Batismo': { 'Pequeno':99, 'Médio':135, 'Grande':169 },
+  'Milagre':       { 'Pequeno':135,'Médio':169, 'Grande':199 },
+  'Santa Glória':  { 'Pequeno':169,'Médio':199, 'Grande':229 },
+  'Divino':        { 'Pequeno':199,'Médio':229, 'Grande':269 },
+};
+
+const DEFAULT_EXTRAS = [
+  ['Aspiração Completa',20.00],['Limpeza Interna',49.90],['Limpeza de Porta-malas',24.90],
+  ['Revitalização de Plásticos',39.90],['Pretinho Premium',15.00],['Limpeza de Motor',69.90],
+  ['Cera Premium',49.90],['Selante de Pintura',59.90],['Cristalização',99.90],
+  ['Descontaminação de Pintura',119.90],['Revitalização de Pintura',99.90],['Higienização Interna',129.90],
+  ['Limpeza de Bancos',69.90],['Higienização de Bancos',119.90],['Higienização de Carpete',79.90],
+  ['Higienização de Teto',79.90],['Higienização Completa',249.90],['Polimento Comercial',199.90],
+  ['Polimento Técnico',399.90],['Restauração de Faróis',149.90],['Vitrificação de Vidros',149.90],
+  ['Vitrificação de Pintura',799.90],['Vitrificação Cerâmica Premium',1199.90],['Proteção de Plásticos Externos',149.90],
+].map((x,i)=>({ id:'e'+i, nome:x[0], preco:x[1] }));
+
+let DB = {
+  clients:[], appointments:[], services:DEFAULT_SERVICES, extras:DEFAULT_EXTRAS, planos:DEFAULT_PLANOS,
+  staff:['Equipe Santobox'], cash:[], memberships:[],
+  settings:{ businessPhone:'', endereco:'', linkAvaliacao:'' },
+};
+let current = 'checklist';
+let calRef = new Date();
+let calSelected = fmtDate(new Date());
+let editingClientId = null;
+let editingApptId = null;
+let editServicesMode = false, editExtrasMode = false, editPlanosMode = false;
+let caixaFiltro = { de:'', ate:'', metodo:'' };
+let dashPeriodo = 'hoje';
+
+function fmtDate(d){ return d.toISOString().slice(0,10); }
+function brDate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+function brl(n){ return (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+const LOGO_SRC = "data:image/jpeg;base64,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";
+function logoBadgeHTML(big){ return `<div class="logo-badge"><img src="${LOGO_SRC}" alt="Santobox"></div>`; }
+
+/* ---------------- STORAGE ---------------- */
+async function load(){
+  try{
+    const r = await window.storage.get('santobox-db', true);
+    if(r && r.value){
+      const stored = JSON.parse(r.value);
+      DB = { ...DB, ...stored };
+      if(!DB.services || !DB.services.some(s=>s.nome==='Santo Batismo')) DB.services = DEFAULT_SERVICES;
+      if(!DB.planos) DB.planos = DEFAULT_PLANOS;
+      if(!DB.memberships) DB.memberships = [];
+      if(!DB.settings) DB.settings = { businessPhone:'', endereco:'', linkAvaliacao:'' };
+      if(!DB.extras || !DB.extras.length) DB.extras = DEFAULT_EXTRAS;
+    } else { await save(); }
+  }catch(e){ await save(); }
+  boot();
+}
+async function save(){
+  try{ await window.storage.set('santobox-db', JSON.stringify(DB), true); }
+  catch(e){ console.error('storage error', e); toast('Erro ao salvar. Tente novamente.'); }
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ---------------- BOOT / ROUTING ---------------- */
+function boot(){
+  if(location.hash.startsWith('#agendar')){ renderPublicBooking(); }
+  else { renderApp(); }
+}
+window.addEventListener('hashchange', boot);
+
+function renderApp(){
+  document.getElementById('root').innerHTML = `
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-row">
+            ${logoBadgeHTML()}
+            <div class="brand-word">SANTO<b>BOX</b></div>
+          </div>
+          <div class="brand-tag"><span class="spark">✦</span> milagre em 5 minutos <span class="spark">✦</span></div>
+        </div>
+        <nav id="nav"></nav>
+        <div class="sidebar-foot">Dados sincronizados com toda a equipe (operadores e caixa).</div>
+      </aside>
+      <main id="main"></main>
+    </div>`;
+  render();
+}
+
+const RENDERERS = {
+  checklist: renderChecklist, clientes: renderClientes, agendamento: renderAgendamento,
+  calendario: renderCalendario, servicos: renderServicos, adicionais: renderAdicionais,
+  fidelidade: renderFidelidade, caixa: renderCaixa, dashboards: renderDashboards,
+  mensagens: renderMensagens, linkcliente: renderLinkCliente, equipe: renderEquipe, config: renderConfig,
+};
+
+function renderNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = SECTIONS.map(s=>`
+    <button class="nav-btn ${current===s.id?'active':''}" data-id="${s.id}">
+      <span class="num">${s.num}</span><span class="label">${s.label}</span>
+    </button>`).join('');
+  nav.querySelectorAll('.nav-btn').forEach(b=> b.onclick = ()=>{ current=b.dataset.id; render(); });
+}
+function render(){
+  renderNav();
+  document.getElementById('main').innerHTML = '';
+  RENDERERS[current]();
+}
+
+/* ---------------- 00. CHECKLIST ---------------- */
+function renderChecklist(){
+  const items = [
+    ['01','Cadastro de clientes','Carro, placa, cor e telefone salvos na base.', DB.clients.length+' cadastrado(s)','clientes'],
+    ['02','Agendamento (data e hora)','Serviço, porte, mimos e equipe responsável.', DB.appointments.length+' agendamento(s)','agendamento'],
+    ['03','Calendário','Visão por dia, hora e tipo de serviço.', 'Abrir calendário','calendario'],
+    ['04','Serviços por porte','Santo Batismo, Milagre, Santa Glória e Divino.', DB.services.length+' serviço(s)','servicos'],
+    ['05','Mimos adicionais','Catálogo de extras com valor fixo.', DB.extras.length+' item(ns)','adicionais'],
+    ['06','Clube de Fidelidade','4 lavagens/mês, uma por semana, por plano.', DB.memberships.length+' assinante(s)','fidelidade'],
+    ['07','Caixa','Pagamento por dia, hora, valor e forma.', DB.cash.length+' lançamento(s)','caixa'],
+    ['08','Dashboards','Faturamento e ticket médio: dia, semana, mês.', 'Ver dashboards','dashboards'],
+    ['09','Mensagens automáticas','Confirmação, lembrete, avaliação e promoções.', 'Gerar mensagem','mensagens'],
+    ['10','Link para o cliente agendar','Formulário público que envia pro WhatsApp.', 'Ver link','linkcliente'],
+    ['11','Equipe','Colaborador(es) que executaram o serviço.', DB.staff.length+' na equipe','equipe'],
+    ['12','Tudo editável','Preços, cadastros e agendamentos podem ser alterados a qualquer momento.', 'Configurações','config'],
+  ];
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">Operação Santobox</div>
+      <h2>Checklist do Box</h2>
+      <p>Fluxo completo: do cadastro ao pagamento, com clube de fidelidade, agendamento público e dashboards. Compartilhe o link deste painel com operadores e caixa — todos veem os mesmos dados em tempo real.</p>
+    </div>
+    <div class="panel">
+      ${items.map(it=>`
+        <div class="checklist-item">
+          <div class="checklist-num">${it[0]}</div>
+          <div style="flex:1"><strong>${it[1]}</strong><span>${it[2]}</span></div>
+          <button class="btn btn-ghost btn-sm row-btn" data-go="${it[4]}">${it[3]} →</button>
+        </div>`).join('')}
+    </div>
+    <div class="grid grid-4">
+      <div class="stat-card"><div class="k">Clientes</div><div class="v red">${DB.clients.length}</div></div>
+      <div class="stat-card"><div class="k">Agendamentos</div><div class="v">${DB.appointments.length}</div></div>
+      <div class="stat-card"><div class="k">Total em caixa</div><div class="v gold">${brl(DB.cash.reduce((a,c)=>a+c.valor,0))}</div></div>
+      <div class="stat-card"><div class="k">Clube de Fidelidade</div><div class="v">${DB.memberships.length}</div></div>
+    </div>`;
+  document.querySelectorAll('[data-go]').forEach(b=> b.onclick=()=>{ current=b.dataset.go; render(); });
+}
+
+/* ---------------- 01. CLIENTES ---------------- */
+function renderClientes(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">01 — Cadastro & Base</div>
+      <h2>Clientes</h2>
+      <p>Carro, placa, cor e telefone. Serve de base para agendamento, caixa, clube de fidelidade e mensagens. Qualquer dado pode ser editado depois.</p>
+    </div>
+    <div class="panel">
+      <h3>Novo cliente</h3>
+      <form id="form-cliente" class="grid grid-3">
+        <div class="field"><label>Nome do cliente</label><input required name="nome" placeholder="Ex: João Pereira"></div>
+        <div class="field"><label>Telefone (WhatsApp)</label><input required name="telefone" placeholder="(61) 90000-0000"></div>
+        <div class="field"><label>Carro (modelo)</label><input required name="carro" placeholder="Ex: HB20"></div>
+        <div class="field"><label>Placa</label><input required name="placa" placeholder="ABC1D23" style="text-transform:uppercase"></div>
+        <div class="field"><label>Cor do carro</label><input required name="cor" placeholder="Ex: Prata"></div>
+        <div class="field" style="align-self:end;"><button class="btn btn-primary btn-block" type="submit">Salvar cliente</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Base de clientes (${DB.clients.length})</h3>
+      <input id="busca-cliente" placeholder="Buscar por nome, placa ou telefone..." style="margin-bottom:12px;">
+      <div id="tabela-clientes"></div>
+    </div>`;
+  document.getElementById('form-cliente').onsubmit = async (e)=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    DB.clients.unshift({ id:uid(), nome:f.get('nome'), telefone:f.get('telefone'), carro:f.get('carro'), placa:f.get('placa').toUpperCase(), cor:f.get('cor'), criado:new Date().toISOString() });
+    await save(); toast('Cliente cadastrado.'); render();
+  };
+  document.getElementById('busca-cliente').oninput = (e)=> drawClientesTable(e.target.value);
+  drawClientesTable('');
+}
+function drawClientesTable(q){
+  q = (q||'').toLowerCase();
+  const rows = DB.clients.filter(c=> !q || [c.nome,c.placa,c.telefone].join(' ').toLowerCase().includes(q));
+  const el = document.getElementById('tabela-clientes');
+  if(!rows.length){ el.innerHTML = `<div class="empty">Nenhum cliente encontrado.</div>`; return; }
+  el.innerHTML = `<table><thead><tr><th>Nome</th><th>Telefone</th><th>Carro</th><th>Placa</th><th>Cor</th><th></th></tr></thead>
+    <tbody>${rows.map(c=> c.id===editingClientId ? `
+      <tr><td colspan="6">
+        <form class="edit-form grid grid-3" data-save-client="${c.id}">
+          <div class="field"><label>Nome</label><input name="nome" value="${c.nome}" required></div>
+          <div class="field"><label>Telefone</label><input name="telefone" value="${c.telefone}" required></div>
+          <div class="field"><label>Carro</label><input name="carro" value="${c.carro}" required></div>
+          <div class="field"><label>Placa</label><input name="placa" value="${c.placa}" required></div>
+          <div class="field"><label>Cor</label><input name="cor" value="${c.cor}" required></div>
+          <div class="field" style="display:flex; align-items:end; gap:8px;">
+            <button class="btn btn-primary btn-sm" type="submit">Salvar</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-cancel-edit>Cancelar</button>
+          </div>
+        </form>
+      </td></tr>` : `
+      <tr>
+        <td><strong>${c.nome}</strong></td>
+        <td>${c.telefone}</td>
+        <td>${c.carro}</td>
+        <td><span class="badge badge-red">${c.placa}</span></td>
+        <td>${c.cor}</td>
+        <td class="row-actions">
+          <button class="btn-icon" title="Editar" data-edit="${c.id}">✎</button>
+          <button class="btn-icon" title="Remover" data-del="${c.id}">✕</button>
+        </td>
+      </tr>`).join('')}</tbody></table>`;
+  el.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
+    DB.clients = DB.clients.filter(c=>c.id!==b.dataset.del); await save(); drawClientesTable(document.getElementById('busca-cliente').value);
+  });
+  el.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=>{ editingClientId=b.dataset.edit; drawClientesTable(document.getElementById('busca-cliente').value); });
+  el.querySelectorAll('[data-cancel-edit]').forEach(b=> b.onclick = ()=>{ editingClientId=null; drawClientesTable(document.getElementById('busca-cliente').value); });
+  el.querySelectorAll('[data-save-client]').forEach(f=> f.onsubmit = async (e)=>{
+    e.preventDefault(); const fd = new FormData(e.target); const c = DB.clients.find(x=>x.id===f.dataset.saveClient);
+    Object.assign(c, { nome:fd.get('nome'), telefone:fd.get('telefone'), carro:fd.get('carro'), placa:fd.get('placa').toUpperCase(), cor:fd.get('cor') });
+    editingClientId=null; await save(); toast('Cliente atualizado.'); drawClientesTable('');
+  });
+}
+
+/* ---------------- 02. AGENDAMENTO (equipe) ---------------- */
+function renderAgendamento(){
+  const clientOptions = DB.clients.map(c=>`<option value="${c.id}">${c.nome} — ${c.placa}</option>`).join('');
+  const serviceOptions = DB.services.map(s=>`<option value="${s.id}">${s.nome}</option>`).join('');
+  const staffChecks = DB.staff.map(s=>`<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);margin-bottom:6px;"><input type="checkbox" name="colab" value="${s}" style="accent-color:var(--red)"> ${s}</label>`).join('');
+  const extraRows = DB.extras.map(ex=>`
+    <div class="extra-row"><input type="checkbox" class="ex-check" data-id="${ex.id}" data-price="${ex.preco}"><span class="ex-name">${ex.nome}</span><span class="ex-price">${brl(ex.preco)}</span></div>`).join('');
+
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">02 — Agendamento interno</div>
+      <h2>Novo Agendamento</h2>
+      <p>Cliente, data/hora, serviço por porte, mimos, equipe responsável, foto e observações. Marque o clube de fidelidade se a lavagem não deve ser cobrada.</p>
+    </div>
+    ${DB.clients.length? '' : `<div class="panel" style="border-color:var(--red-dark)"><span class="hint" style="color:#ff8b8f">Cadastre um cliente na aba Clientes antes de agendar.</span></div>`}
+    <form id="form-agenda">
+      <div class="panel grid grid-2">
+        <div class="field"><label>Cliente</label><select name="cliente" required>${clientOptions?`<option value="">Selecione...</option>${clientOptions}`:'<option value="">Nenhum cliente cadastrado</option>'}</select></div>
+        <div class="field"><label>Porte do veículo</label><select name="porte" required>${PORTES.map(p=>`<option>${p}</option>`).join('')}</select></div>
+        <div class="field"><label>Data</label><input type="date" name="data" required value="${fmtDate(new Date())}"></div>
+        <div class="field"><label>Hora</label><input type="time" name="hora" required value="09:00"></div>
+        <div class="field" style="grid-column:1/-1"><label>Serviço principal</label><select name="servico" id="sel-servico" required>${serviceOptions}</select></div>
+        <div class="field" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="chk-clube" style="width:16px;height:16px;accent-color:var(--red)"> Cliente do Clube de Fidelidade (não cobrar esta lavagem)</label></div>
+      </div>
+      <div class="panel"><h3>Mimos adicionais</h3><div class="extras-list">${extraRows}</div></div>
+      <div class="panel"><h3>Colaborador(es) responsável(is)</h3><div class="grid grid-3">${staffChecks || '<span class="hint">Cadastre colaboradores na aba Equipe.</span>'}</div></div>
+      <div class="panel grid grid-2">
+        <div class="field"><label>Observações</label><textarea name="observacoes" placeholder="Ex: risco na porta, cliente pediu atenção ao teto..."></textarea></div>
+        <div class="field"><label>Foto (opcional)</label><input type="file" name="foto" accept="image/*" id="input-foto"><div class="hint">Registrada junto ao agendamento.</div></div>
+      </div>
+      <div class="panel">
+        <div class="total-strip"><span class="label">Valor total do serviço</span><span class="value"><span>R$</span> <span id="total-valor">0,00</span></span></div>
+        <button class="btn btn-primary btn-block" type="submit" style="margin-top:14px;">Confirmar agendamento</button>
+      </div>
+    </form>`;
+
+  function recalc(){
+    const servId = document.getElementById('sel-servico').value;
+    const porte = document.querySelector('[name=porte]').value;
+    const serv = DB.services.find(s=>s.id===servId);
+    let total = serv ? (serv.precos[porte]||0) : 0;
+    document.querySelectorAll('.ex-check:checked').forEach(c=> total += Number(c.dataset.price));
+    if(document.getElementById('chk-clube').checked) total = 0;
+    document.getElementById('total-valor').textContent = total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  }
+  document.querySelectorAll('.ex-check, [name=porte], #sel-servico, #chk-clube').forEach(el=> el.addEventListener('change', recalc));
+  recalc();
+
+  document.getElementById('form-agenda').onsubmit = async (e)=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const servId = f.get('servico'); const porte = f.get('porte');
+    const serv = DB.services.find(s=>s.id===servId);
+    const extrasSel = [...document.querySelectorAll('.ex-check:checked')].map(c=> DB.extras.find(x=>x.id===c.dataset.id));
+    const colaboradores = [...document.querySelectorAll('[name=colab]:checked')].map(c=>c.value);
+    const clube = document.getElementById('chk-clube').checked;
+    let total = serv ? (serv.precos[porte]||0) : 0;
+    extrasSel.forEach(x=> total += x.preco);
+    if(clube) total = 0;
+    const cliente = DB.clients.find(c=>c.id===f.get('cliente'));
+
+    const fotoFile = document.getElementById('input-foto').files[0];
+    const finish = async (fotoData)=>{
+      DB.appointments.unshift({
+        id:uid(), clienteId:f.get('cliente'), clienteNome: cliente? cliente.nome:'', clienteTel: cliente? cliente.telefone:'',
+        data:f.get('data'), hora:f.get('hora'), servicoNome: serv? serv.nome:'', porte, extras: extrasSel.map(x=>x.nome),
+        colaboradores, valor: total, pago: clube, observacoes: f.get('observacoes')||'', foto: fotoData||'',
+        origem:'staff', clube,
+      });
+      await save(); toast('Agendamento criado.');
+      current='calendario'; calSelected = f.get('data'); render();
+    };
+    if(fotoFile){ const reader = new FileReader(); reader.onload = ()=> finish(reader.result); reader.readAsDataURL(fotoFile); }
+    else finish('');
+  };
+}
+
+/* ---------------- 03. CALENDÁRIO ---------------- */
+function renderCalendario(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">03 — Agenda visual</div>
+      <h2>Calendário</h2>
+      <p>Agendamentos por dia, horário e tipo de serviço. Edite ou marque como pago direto por aqui.</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="panel">
+        <div class="cal-nav"><button class="btn btn-ghost btn-sm" id="cal-prev">←</button><h4 id="cal-title"></h4><button class="btn btn-ghost btn-sm" id="cal-next">→</button></div>
+        <div class="cal-grid" id="cal-dows"></div>
+        <div class="cal-grid" id="cal-days" style="margin-top:5px;"></div>
+      </div>
+      <div class="panel"><h3 id="cal-day-title">Agendamentos</h3><div id="cal-day-list"></div></div>
+    </div>`;
+  document.getElementById('cal-prev').onclick = ()=>{ calRef.setMonth(calRef.getMonth()-1); drawCalendar(); };
+  document.getElementById('cal-next').onclick = ()=>{ calRef.setMonth(calRef.getMonth()+1); drawCalendar(); };
+  drawCalendar();
+}
+function drawCalendar(){
+  const dows = ['D','S','T','Q','Q','S','S'];
+  document.getElementById('cal-dows').innerHTML = dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  const y = calRef.getFullYear(), m = calRef.getMonth();
+  document.getElementById('cal-title').textContent = calRef.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
+  const firstDow = new Date(y,m,1).getDay();
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  let cells = []; for(let i=0;i<firstDow;i++) cells.push(null); for(let d=1; d<=daysInMonth; d++) cells.push(d);
+  const daysWrap = document.getElementById('cal-days');
+  daysWrap.innerHTML = cells.map(d=>{
+    if(!d) return `<div class="cal-day empty2"></div>`;
+    const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const has = DB.appointments.some(a=>a.data===iso);
+    return `<div class="cal-day ${iso===calSelected?'selected':''}" data-iso="${iso}"><span class="dnum">${d}</span>${has?'<span class="dot"></span>':''}</div>`;
+  }).join('');
+  daysWrap.querySelectorAll('.cal-day[data-iso]').forEach(el=> el.onclick=()=>{ calSelected = el.dataset.iso; editingApptId=null; drawCalendar(); drawDayList(); });
+  drawDayList();
+}
+function drawDayList(){
+  document.getElementById('cal-day-title').textContent = 'Agendamentos — ' + brDate(calSelected);
+  const list = DB.appointments.filter(a=>a.data===calSelected).sort((a,b)=> a.hora.localeCompare(b.hora));
+  const el = document.getElementById('cal-day-list');
+  if(!list.length){ el.innerHTML = `<div class="empty">Nenhum agendamento neste dia.</div>`; return; }
+  el.innerHTML = list.map(a=>{
+    if(a.id===editingApptId){
+      return `<div class="edit-form">
+        <form data-save-appt="${a.id}" class="grid grid-2">
+          <div class="field"><label>Data</label><input type="date" name="data" value="${a.data}" required></div>
+          <div class="field"><label>Hora</label><input type="time" name="hora" value="${a.hora}" required></div>
+          <div class="field" style="grid-column:1/-1"><label>Observações</label><textarea name="observacoes">${a.observacoes||''}</textarea></div>
+          <div class="field"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" name="pago" ${a.pago?'checked':''} style="width:16px;height:16px;accent-color:var(--red)"> Pago</label></div>
+          <div class="field" style="display:flex; gap:8px; align-items:end;">
+            <button class="btn btn-primary btn-sm" type="submit">Salvar</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-cancel-appt>Cancelar</button>
+          </div>
+        </form>
+      </div>`;
+    }
+    return `
+    <div class="checklist-item">
+      <div class="checklist-num" style="border-radius:6px; font-size:11px;">${a.hora}</div>
+      <div style="flex:1">
+        <strong>${a.clienteNome} — ${a.servicoNome}</strong>
+        <span>${a.porte}${a.extras.length? ' · +'+a.extras.length+' mimo(s)':''}${a.colaboradores.length? ' · '+a.colaboradores.join(', '):''}${a.clube?' · Clube':''}</span>
+        ${a.observacoes? `<div class="hint">📝 ${a.observacoes}</div>`:''}
+        ${a.foto? `<div style="margin-top:6px;"><img src="${a.foto}" style="max-width:120px; border-radius:6px; border:1px solid var(--line);"></div>`:''}
+      </div>
+      <span class="badge ${a.pago?'badge-ok':'badge-red'}">${a.pago?'Pago':'Pendente'}</span>
+      <button class="btn-icon" title="Editar" data-edit-appt="${a.id}">✎</button>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-edit-appt]').forEach(b=> b.onclick = ()=>{ editingApptId=b.dataset.editAppt; drawDayList(); });
+  el.querySelectorAll('[data-cancel-appt]').forEach(b=> b.onclick = ()=>{ editingApptId=null; drawDayList(); });
+  el.querySelectorAll('[data-save-appt]').forEach(f=> f.onsubmit = async(e)=>{
+    e.preventDefault(); const fd = new FormData(e.target); const a = DB.appointments.find(x=>x.id===f.dataset.saveAppt);
+    a.data = fd.get('data'); a.hora = fd.get('hora'); a.observacoes = fd.get('observacoes'); a.pago = fd.get('pago')==='on';
+    editingApptId=null; await save(); toast('Agendamento atualizado.'); calSelected=a.data; drawCalendar();
+  });
+}
+
+/* ---------------- 04. SERVIÇOS POR PORTE ---------------- */
+function renderServicos(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">04 — Catálogo</div>
+      <h2>Serviços & Valores por Porte</h2>
+      <p>Santo Batismo, Milagre, Santa Glória e Divino — preço conforme o porte do veículo. Clique em "Editar tabela" para alterar qualquer valor.</p>
+    </div>
+    <div class="panel">
+      <h3>Tabela de preços</h3>
+      <div id="tabela-servicos"></div>
+      <div class="panel-foot"><button class="btn btn-ghost btn-sm" id="toggle-edit-serv">${editServicesMode? 'Fechar edição':'Editar tabela'}</button></div>
+      <div class="divider"></div>
+      <form id="form-servico" class="grid grid-4">
+        <div class="field" style="grid-column:1/3;"><label>Novo serviço</label><input name="nome" placeholder="Ex: Lavagem Ecológica" required></div>
+        ${PORTES.map(p=>`<div class="field"><label>${p}</label><input name="p-${p}" type="number" step="0.01" placeholder="0,00" required></div>`).join('')}
+        <div style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Adicionar serviço</button></div>
+      </form>
+    </div>`;
+  drawServicosTable();
+  document.getElementById('toggle-edit-serv').onclick = ()=>{ editServicesMode=!editServicesMode; renderServicos(); };
+  document.getElementById('form-servico').onsubmit = async(e)=>{
+    e.preventDefault(); const f = new FormData(e.target);
+    const precos = {}; PORTES.forEach(p=> precos[p]=Number(f.get('p-'+p)));
+    DB.services.push({ id:uid(), nome:f.get('nome'), precos });
+    await save(); toast('Serviço adicionado.'); renderServicos();
+  };
+}
+function drawServicosTable(){
+  const el = document.getElementById('tabela-servicos');
+  if(editServicesMode){
+    el.innerHTML = `<form id="form-edit-serv"><table><thead><tr><th>Serviço</th>${PORTES.map(p=>`<th>${p}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${DB.services.map(s=>`
+        <tr>
+          <td><input name="nome-${s.id}" value="${s.nome}" style="min-width:150px;"></td>
+          ${PORTES.map(p=>`<td><input name="preco-${s.id}-${p}" type="number" step="0.01" value="${s.precos[p]}" style="width:90px;"></td>`).join('')}
+          <td><button type="button" class="btn-icon" data-del="${s.id}">✕</button></td>
+        </tr>`).join('')}</tbody></table>
+      <div class="panel-foot"><button class="btn btn-primary btn-sm" type="submit">Salvar tabela</button></div>
+      </form>`;
+    el.querySelector('#form-edit-serv').onsubmit = async(e)=>{
+      e.preventDefault(); const fd = new FormData(e.target);
+      DB.services.forEach(s=>{ s.nome = fd.get('nome-'+s.id); PORTES.forEach(p=> s.precos[p]=Number(fd.get('preco-'+s.id+'-'+p))); });
+      editServicesMode=false; await save(); toast('Tabela atualizada.'); renderServicos();
+    };
+    el.querySelectorAll('[data-del]').forEach(b=> b.onclick = async()=>{ DB.services = DB.services.filter(s=>s.id!==b.dataset.del); await save(); renderServicos(); });
+  } else {
+    el.innerHTML = `<table><thead><tr><th>Serviço</th>${PORTES.map(p=>`<th>${p}</th>`).join('')}</tr></thead>
+      <tbody>${DB.services.map(s=>`<tr><td><strong>${s.nome}</strong></td>${PORTES.map(p=>`<td class="price">${brl(s.precos[p])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+}
+
+/* ---------------- 05. ADICIONAIS ---------------- */
+function renderAdicionais(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">05 — Catálogo de mimos</div>
+      <h2>Mimos Adicionais</h2>
+      <p>Itens extras somados ao serviço principal. Clique em "Editar tabela" para alterar preços.</p>
+    </div>
+    <div class="panel">
+      <div id="tabela-adicionais"></div>
+      <div class="panel-foot"><button class="btn btn-ghost btn-sm" id="toggle-edit-ext">${editExtrasMode? 'Fechar edição':'Editar tabela'}</button></div>
+      <div class="divider"></div>
+      <form id="form-adicional" class="grid grid-3">
+        <div class="field" style="grid-column:1/3"><label>Novo mimo</label><input name="nome" placeholder="Ex: Perfume Premium" required></div>
+        <div class="field"><label>Valor (R$)</label><input name="preco" type="number" step="0.01" required></div>
+        <div style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Adicionar mimo</button></div>
+      </form>
+    </div>`;
+  drawAdicionaisTable();
+  document.getElementById('toggle-edit-ext').onclick = ()=>{ editExtrasMode=!editExtrasMode; renderAdicionais(); };
+  document.getElementById('form-adicional').onsubmit = async(e)=>{
+    e.preventDefault(); const f = new FormData(e.target);
+    DB.extras.push({ id:uid(), nome:f.get('nome'), preco:Number(f.get('preco')) });
+    await save(); toast('Mimo adicionado.'); renderAdicionais();
+  };
+}
+function drawAdicionaisTable(){
+  const el = document.getElementById('tabela-adicionais');
+  if(editExtrasMode){
+    el.innerHTML = `<form id="form-edit-ext"><table><thead><tr><th>Mimo</th><th>Valor</th><th></th></tr></thead>
+      <tbody>${DB.extras.map(x=>`<tr><td><input name="nome-${x.id}" value="${x.nome}"></td><td><input name="preco-${x.id}" type="number" step="0.01" value="${x.preco}" style="width:100px;"></td><td><button type="button" class="btn-icon" data-del="${x.id}">✕</button></td></tr>`).join('')}</tbody></table>
+      <div class="panel-foot"><button class="btn btn-primary btn-sm" type="submit">Salvar tabela</button></div></form>`;
+    el.querySelector('#form-edit-ext').onsubmit = async(e)=>{
+      e.preventDefault(); const fd = new FormData(e.target);
+      DB.extras.forEach(x=>{ x.nome=fd.get('nome-'+x.id); x.preco=Number(fd.get('preco-'+x.id)); });
+      editExtrasMode=false; await save(); toast('Tabela atualizada.'); renderAdicionais();
+    };
+    el.querySelectorAll('[data-del]').forEach(b=> b.onclick = async()=>{ DB.extras = DB.extras.filter(x=>x.id!==b.dataset.del); await save(); renderAdicionais(); });
+  } else {
+    el.innerHTML = `<table><thead><tr><th>Mimo adicional</th><th>Valor</th></tr></thead><tbody>${DB.extras.map(x=>`<tr><td>${x.nome}</td><td class="price">${brl(x.preco)}</td></tr>`).join('')}</tbody></table>`;
+  }
+}
+
+/* ---------------- 06. CLUBE DE FIDELIDADE ---------------- */
+function renderFidelidade(){
+  const clientOptions = DB.clients.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">06 — Assinatura mensal</div>
+      <h2>Clube de Fidelidade</h2>
+      <p>4 lavagens por mês (uma por semana), no plano e porte escolhidos.</p>
+    </div>
+    <div class="panel">
+      <h3>Nova assinatura</h3>
+      <form id="form-clube" class="grid grid-4">
+        <div class="field" style="grid-column:1/2"><label>Cliente</label><select name="cliente" required>${clientOptions?`<option value="">Selecione...</option>${clientOptions}`:'<option value="">Cadastre um cliente primeiro</option>'}</select></div>
+        <div class="field"><label>Plano</label><select name="plano" id="sel-plano" required>${PLANOS_NOMES.map(p=>`<option>${p}</option>`).join('')}</select></div>
+        <div class="field"><label>Porte</label><select name="porte" id="sel-porte-plano" required>${PORTES.map(p=>`<option>${p}</option>`).join('')}</select></div>
+        <div class="field"><label>Valor mensal</label><input id="valor-plano-preview" disabled></div>
+        <div style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Ativar assinatura</button></div>
+      </form>
+      <div class="hint">Tabela: Santo Batismo a partir de R$ 99/mês · Milagre a partir de R$ 135/mês · Santa Glória a partir de R$ 169/mês · Divino a partir de R$ 199/mês (valores por porte na aba Configurações se quiser editar).</div>
+    </div>
+    <div class="panel"><h3>Assinantes ativos (${DB.memberships.length})</h3><div id="lista-membros"></div></div>`;
+
+  function updatePrev(){
+    const plano = document.getElementById('sel-plano').value, porte = document.getElementById('sel-porte-plano').value;
+    document.getElementById('valor-plano-preview').value = brl(DB.planos[plano][porte]);
+  }
+  document.getElementById('sel-plano').onchange = updatePrev;
+  document.getElementById('sel-porte-plano').onchange = updatePrev;
+  updatePrev();
+
+  document.getElementById('form-clube').onsubmit = async(e)=>{
+    e.preventDefault(); const f = new FormData(e.target);
+    const cliente = DB.clients.find(c=>c.id===f.get('cliente'));
+    if(!cliente){ toast('Selecione um cliente.'); return; }
+    const plano = f.get('plano'), porte = f.get('porte');
+    const inicio = new Date(); const venc = new Date(); venc.setDate(venc.getDate()+30);
+    DB.memberships.unshift({ id:uid(), clienteId:cliente.id, clienteNome:cliente.nome, plano, porte, valorMensal:DB.planos[plano][porte], inicio:fmtDate(inicio), vencimento:fmtDate(venc), usadas:0 });
+    await save(); toast('Assinatura ativada.'); renderFidelidade();
+  };
+  drawMembros();
+}
+function drawMembros(){
+  const el = document.getElementById('lista-membros');
+  if(!DB.memberships.length){ el.innerHTML = `<div class="empty">Nenhum assinante ainda.</div>`; return; }
+  el.innerHTML = DB.memberships.map(m=>`
+    <div class="member-card">
+      <div class="mh"><strong>${m.clienteNome}</strong><span class="badge badge-gold">${m.plano} · ${m.porte}</span></div>
+      <span class="hint">Renovação: ${brDate(m.vencimento)} · ${brl(m.valorMensal)}/mês</span>
+      <div class="progress-track"><div class="progress-fill" style="width:${(m.usadas/4)*100}%"></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="hint">${m.usadas} de 4 lavagens usadas neste ciclo</span>
+        <div class="row-actions">
+          <button class="btn btn-ghost btn-sm" data-use="${m.id}" ${m.usadas>=4?'disabled':''}>Registrar lavagem</button>
+          <button class="btn btn-ghost btn-sm" data-renew="${m.id}">Renovar</button>
+          <button class="btn-icon" data-del="${m.id}">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-use]').forEach(b=> b.onclick = async()=>{
+    const m = DB.memberships.find(x=>x.id===b.dataset.use); if(m.usadas<4) m.usadas++;
+    await save(); toast('Lavagem registrada no plano.'); drawMembros();
+  });
+  el.querySelectorAll('[data-renew]').forEach(b=> b.onclick = async()=>{
+    const m = DB.memberships.find(x=>x.id===b.dataset.renew); m.usadas=0;
+    const venc = new Date(); venc.setDate(venc.getDate()+30); m.vencimento = fmtDate(venc); m.inicio = fmtDate(new Date());
+    await save(); toast('Plano renovado.'); drawMembros();
+  });
+  el.querySelectorAll('[data-del]').forEach(b=> b.onclick = async()=>{
+    DB.memberships = DB.memberships.filter(x=>x.id!==b.dataset.del); await save(); drawMembros();
+  });
+}
+
+/* ---------------- 07. CAIXA ---------------- */
+function renderCaixa(){
+  const pendentes = DB.appointments.filter(a=>!a.pago);
+  const hojeCash = DB.cash.filter(c=> c.data===fmtDate(new Date()));
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">07 — Fechamento de caixa</div>
+      <h2>Caixa</h2>
+      <p>Lançamento de pagamento por dia, hora, valor e forma de pagamento.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="stat-card"><div class="k">Pendentes</div><div class="v red">${pendentes.length}</div></div>
+      <div class="stat-card"><div class="k">Recebido hoje</div><div class="v gold">${brl(hojeCash.reduce((a,c)=>a+c.valor,0))}</div></div>
+      <div class="stat-card"><div class="k">Total histórico</div><div class="v">${brl(DB.cash.reduce((a,c)=>a+c.valor,0))}</div></div>
+    </div>
+    <div class="panel"><h3>Agendamentos aguardando pagamento</h3><div id="lista-pendentes"></div></div>
+    <div class="panel">
+      <h3>Lançamentos</h3>
+      <div class="grid grid-4" style="margin-bottom:12px;">
+        <div class="field"><label>De</label><input type="date" id="f-de" value="${caixaFiltro.de}"></div>
+        <div class="field"><label>Até</label><input type="date" id="f-ate" value="${caixaFiltro.ate}"></div>
+        <div class="field"><label>Forma de pagamento</label><select id="f-metodo"><option value="">Todas</option><option>Pix</option><option>Dinheiro</option><option>Cartão débito</option><option>Cartão crédito</option></select></div>
+        <div class="field" style="align-self:end;"><button class="btn btn-ghost btn-block" id="f-limpar">Limpar filtros</button></div>
+      </div>
+      <div id="lista-caixa"></div>
+    </div>`;
+  document.getElementById('f-metodo').value = caixaFiltro.metodo;
+  drawPendentes(); drawCaixaLog();
+  document.getElementById('f-de').oninput = e=>{ caixaFiltro.de=e.target.value; drawCaixaLog(); };
+  document.getElementById('f-ate').oninput = e=>{ caixaFiltro.ate=e.target.value; drawCaixaLog(); };
+  document.getElementById('f-metodo').onchange = e=>{ caixaFiltro.metodo=e.target.value; drawCaixaLog(); };
+  document.getElementById('f-limpar').onclick = ()=>{ caixaFiltro={de:'',ate:'',metodo:''}; renderCaixa(); };
+}
+function drawPendentes(){
+  const pend = DB.appointments.filter(a=>!a.pago).sort((a,b)=> (a.data+a.hora).localeCompare(b.data+b.hora));
+  const el = document.getElementById('lista-pendentes');
+  if(!pend.length){ el.innerHTML = `<div class="empty">Nenhum pagamento pendente.</div>`; return; }
+  el.innerHTML = pend.map(a=>`
+    <div class="checklist-item">
+      <div style="flex:1"><strong>${a.clienteNome} — ${a.servicoNome}</strong><span>${brDate(a.data)} às ${a.hora} · ${a.porte} · <span class="price">${brl(a.valor)}</span></span></div>
+      <select data-pay-method style="width:130px;"><option>Pix</option><option>Dinheiro</option><option>Cartão débito</option><option>Cartão crédito</option></select>
+      <button class="btn btn-primary btn-sm" data-pay="${a.id}">Lançar pagamento</button>
+    </div>`).join('');
+  el.querySelectorAll('[data-pay]').forEach(btn=>{
+    btn.onclick = async ()=>{
+      const row = btn.closest('.checklist-item'); const method = row.querySelector('[data-pay-method]').value;
+      const appt = DB.appointments.find(a=>a.id===btn.dataset.pay); appt.pago = true;
+      DB.cash.unshift({ id:uid(), apptId:appt.id, cliente:appt.clienteNome, valor:appt.valor, metodo:method, data:fmtDate(new Date()), hora:new Date().toTimeString().slice(0,5) });
+      await save(); toast('Pagamento lançado no caixa.'); renderCaixa();
+    };
+  });
+}
+function drawCaixaLog(){
+  let rows = DB.cash.slice();
+  if(caixaFiltro.de) rows = rows.filter(c=> c.data>=caixaFiltro.de);
+  if(caixaFiltro.ate) rows = rows.filter(c=> c.data<=caixaFiltro.ate);
+  if(caixaFiltro.metodo) rows = rows.filter(c=> c.metodo===caixaFiltro.metodo);
+  const el = document.getElementById('lista-caixa');
+  const total = rows.reduce((a,c)=>a+c.valor,0);
+  if(!rows.length){ el.innerHTML = `<div class="empty">Nenhum lançamento no período.</div>`; return; }
+  el.innerHTML = `<div class="hint" style="margin-bottom:8px;">${rows.length} lançamento(s) · Total: <span class="price">${brl(total)}</span></div>
+    <table><thead><tr><th>Cliente</th><th>Valor</th><th>Método</th><th>Data</th><th>Hora</th></tr></thead>
+    <tbody>${rows.slice(0,50).map(c=>`<tr><td>${c.cliente}</td><td class="price">${brl(c.valor)}</td><td><span class="badge badge-gold">${c.metodo}</span></td><td>${brDate(c.data)}</td><td>${c.hora}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------------- 08. DASHBOARDS ---------------- */
+function renderDashboards(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">08 — Indicadores</div>
+      <h2>Dashboards</h2>
+      <p>Faturamento e ticket médio por serviço — diário, semanal ou mensal.</p>
+    </div>
+    <div class="tabs-row">
+      <div class="chip ${dashPeriodo==='hoje'?'active':''}" data-p="hoje">Hoje</div>
+      <div class="chip ${dashPeriodo==='semana'?'active':''}" data-p="semana">Últimos 7 dias</div>
+      <div class="chip ${dashPeriodo==='mes'?'active':''}" data-p="mes">Últimos 30 dias</div>
+    </div>
+    <div id="dash-body"></div>`;
+  document.querySelectorAll('.chip[data-p]').forEach(c=> c.onclick = ()=>{ dashPeriodo=c.dataset.p; renderDashboards(); });
+  drawDash();
+}
+function drawDash(){
+  const now = new Date();
+  let since = new Date(now);
+  if(dashPeriodo==='hoje') since = new Date(fmtDate(now));
+  if(dashPeriodo==='semana') since.setDate(since.getDate()-6);
+  if(dashPeriodo==='mes') since.setDate(since.getDate()-29);
+  const sinceISO = fmtDate(since);
+  const rows = DB.cash.filter(c=> c.data>=sinceISO);
+  const total = rows.reduce((a,c)=>a+c.valor,0);
+  const ticket = rows.length? total/rows.length : 0;
+
+  const porServico = {};
+  rows.forEach(c=>{
+    const appt = DB.appointments.find(a=>a.id===c.apptId);
+    const nome = appt? appt.servicoNome : 'Outro';
+    porServico[nome] = (porServico[nome]||0) + c.valor;
+  });
+  const maxServ = Math.max(1, ...Object.values(porServico));
+
+  document.getElementById('dash-body').innerHTML = `
+    <div class="grid grid-3">
+      <div class="stat-card"><div class="k">Faturamento</div><div class="v gold">${brl(total)}</div></div>
+      <div class="stat-card"><div class="k">Atendimentos pagos</div><div class="v">${rows.length}</div></div>
+      <div class="stat-card"><div class="k">Ticket médio</div><div class="v red">${brl(ticket)}</div></div>
+    </div>
+    <div class="panel">
+      <h3>Faturamento por serviço</h3>
+      ${Object.keys(porServico).length? Object.entries(porServico).sort((a,b)=>b[1]-a[1]).map(([nome,val])=>`
+        <div class="bar-row"><div class="bl">${nome}</div><div class="bar-track"><div class="bar-fill" style="width:${(val/maxServ)*100}%"></div></div><div class="bv">${brl(val)}</div></div>
+      `).join('') : `<div class="empty">Sem pagamentos no período.</div>`}
+    </div>`;
+}
+
+/* ---------------- 09. MENSAGENS ---------------- */
+const TEMPLATES = {
+  confirmacao: { label:'Confirmação de agendamento', build: ctx => `Olá, ${ctx.nome}! 👋\nSeu agendamento no *Santobox* foi confirmado com sucesso ✅\n\n🚗 Serviço: ${ctx.servico}\n📅 Data: ${ctx.data}\n🕒 Horário: ${ctx.hora}\n📍 Endereço: ${ctx.endereco}\n\nQualquer imprevisto, é só nos avisar por aqui.\nAté breve! 😊` },
+  lembrete: { label:'Lembrete de agendamento', build: ctx => `Oi, ${ctx.nome}! Passando para lembrar do seu agendamento no Santobox 🚗✨\n\n📅 ${ctx.data} às ${ctx.hora}\n🧽 Serviço: ${ctx.servico}\n\nTe esperamos por aqui! Se precisar remarcar, é só responder esta mensagem.` },
+  reagendamento: { label:'Confirmação de reagendamento', build: ctx => `Prontinho, ${ctx.nome}! Seu agendamento foi remarcado ✅\n\n📅 Nova data: ${ctx.data}\n🕒 Novo horário: ${ctx.hora}\n\nNos vemos em breve! 🚗` },
+  conclusao: { label:'Agradecimento pós-serviço', build: ctx => `${ctx.nome}, seu carro já está prontinho! 🚗✨\n\nMuito obrigado por escolher o *Santobox*. É um prazer cuidar do seu veículo!\n\nEsperamos você na próxima 😊🙌` },
+  boasvindas: { label:'Boas-vindas (1º atendimento)', build: ctx => `Seja muito bem-vindo(a) ao *Santobox*, ${ctx.nome}! 🎉\n\nFoi um prazer atender você hoje. Esperamos que tenha gostado do serviço de ${ctx.servico}.\nEstamos sempre à disposição para deixar seu carro impecável! 🚗💦` },
+  feedback: { label:'Agradecimento por feedback', build: ctx => `Obrigado pelo seu retorno, ${ctx.nome}! 🙏\nSua opinião é muito importante para continuarmos melhorando o atendimento do Santobox.` },
+  avaliacao: { label:'Pedido de avaliação no Google', build: ctx => `${ctx.nome}, ficamos muito felizes com seu feedback! 😊\n\nVocê poderia nos ajudar avaliando o *Santobox* no Google?\nLeva só 1 minutinho e ajuda muito o nosso negócio a crescer 🚗⭐\n\n👉 ${ctx.linkAvaliacao}\n\nMuito obrigado pela confiança e até a próxima! 🙌` },
+  combinada: { label:'Agradecimento + avaliação', build: ctx => `Olá, ${ctx.nome}! Obrigado pelo seu feedback sobre o serviço de ${ctx.servico} 🙏\n\nSe puder, deixe também uma avaliação para o *Santobox* no Google — isso nos ajuda muito a melhorar cada vez mais! ⭐🚗\n\n👉 ${ctx.linkAvaliacao}\n\nContamos com você! 😊` },
+  promocoes: { label:'Divulgação de promoções', build: ctx => `🎉 *Promoções Santobox* 🎉\n\nConfira nossas opções de lavagem para todos os gostos e bolsos:\n\n✝️ Santo Batismo — a partir de R$ 29\n🙏 Milagre — a partir de R$ 39\n✨ Santa Glória — a partir de R$ 49\n👑 Divino — a partir de R$ 59\n\n*Valor de acordo com o porte do veículo.*\n\nVem garantir a sua! 🚗💦` },
+  ofertaplano: { label:'Oferta de plano mensal', build: ctx => `${ctx.nome}, que tal nunca mais se preocupar em lavar o carro? 🚗✨\n\nConheça nossos *Planos Mensais Santobox*:\n4 lavagens por mês, com desconto especial, no tipo de lavagem que você preferir (Santo Batismo, Milagre, Santa Glória ou Divino).\n\n📋 Planos a partir de R$ 99/mês (carro pequeno)\n\nQuer saber o valor para o seu veículo? É só responder esta mensagem! 😊` },
+  planoativado: { label:'Confirmação de adesão ao plano', build: ctx => `Prontinho, ${ctx.nome}! ✅\n\nSeu plano mensal foi ativado com sucesso:\n\n📦 Plano: ${ctx.plano}\n🚗 Porte do veículo: ${ctx.porte}\n💳 Valor: ${ctx.valorPlano}/mês\n🔁 Lavagens incluídas: 4 por mês\n\nQualquer dúvida, estamos por aqui. Obrigado por fazer parte do Santobox! 🙌` },
+  renovacao: { label:'Lembrete de renovação do plano', build: ctx => `Oi, ${ctx.nome}! Seu plano mensal do Santobox (${ctx.plano}) vence em ${ctx.vencimento}.\n\nDeseja renovar e continuar aproveitando suas 4 lavagens por mês com desconto? 🚗✨\nÉ só confirmar por aqui!` },
+  limiteplano: { label:'Aviso de limite de lavagens', build: ctx => `${ctx.nome}, você já usou ${ctx.usadas} de 4 lavagens do seu plano este mês! 🚗\nAinda restam ${4-ctx.usadas}. Aproveite antes do fim do ciclo em ${ctx.vencimento} 😉` },
+};
+function renderMensagens(){
+  const clientOptions = DB.clients.map(c=>`<option value="${c.id}">${c.nome} — ${c.telefone}</option>`).join('');
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">09 — Comunicação com o cliente</div>
+      <h2>Mensagens Automáticas</h2>
+      <p>Modelos prontos para WhatsApp. Selecione o cliente e o modelo — os dados são preenchidos automaticamente.</p>
+    </div>
+    <div class="panel grid grid-2">
+      <div class="field"><label>Cliente</label><select id="msg-cliente">${clientOptions || '<option value="">Nenhum cliente cadastrado</option>'}</select></div>
+      <div class="field"><label>Modelo de mensagem</label><select id="msg-template">${Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('')}</select></div>
+    </div>
+    <div class="panel">
+      <h3>Prévia (editável)</h3>
+      <textarea id="msg-preview" style="min-height:220px; font-family:var(--body); line-height:1.6;"></textarea>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-primary" id="msg-whats">Abrir no WhatsApp</button>
+        <button class="btn btn-ghost" id="msg-copy">Copiar texto</button>
+      </div>
+    </div>`;
+
+  function buildCtx(){
+    const c = DB.clients.find(x=>x.id===document.getElementById('msg-cliente').value);
+    const appt = c ? DB.appointments.find(a=>a.clienteId===c.id) : null;
+    const memb = c ? DB.memberships.find(m=>m.clienteId===c.id) : null;
+    return {
+      nome: c? c.nome : '{{nome_cliente}}',
+      servico: appt? appt.servicoNome : '{{servico}}',
+      data: appt? brDate(appt.data) : '{{data}}',
+      hora: appt? appt.hora : '{{horario}}',
+      endereco: DB.settings.endereco || '{{endereco_unidade}}',
+      linkAvaliacao: DB.settings.linkAvaliacao || '{{link_avaliacao_google}}',
+      plano: memb? memb.plano : '{{tipo_lavagem}}',
+      porte: memb? memb.porte : '{{porte_veiculo}}',
+      valorPlano: memb? brl(memb.valorMensal) : '{{valor_plano}}',
+      vencimento: memb? brDate(memb.vencimento) : '{{data_vencimento}}',
+      usadas: memb? memb.usadas : 0,
+    };
+  }
+  function refresh(){
+    const key = document.getElementById('msg-template').value;
+    document.getElementById('msg-preview').value = TEMPLATES[key].build(buildCtx());
+  }
+  document.getElementById('msg-cliente').addEventListener('change', refresh);
+  document.getElementById('msg-template').addEventListener('change', refresh);
+  refresh();
+  document.getElementById('msg-whats').onclick = ()=>{
+    const c = DB.clients.find(x=>x.id===document.getElementById('msg-cliente').value);
+    const text = document.getElementById('msg-preview').value;
+    const tel = c? c.telefone.replace(/\D/g,'') : '';
+    if(!tel){ toast('Selecione um cliente com telefone cadastrado.'); return; }
+    window.open(`https://wa.me/55${tel}?text=${encodeURIComponent(text)}`, '_blank');
+  };
+  document.getElementById('msg-copy').onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(document.getElementById('msg-preview').value); toast('Mensagem copiada.'); }catch(e){ toast('Não foi possível copiar.'); }
+  };
+}
+
+/* ---------------- 10. LINK PARA O CLIENTE ---------------- */
+function renderLinkCliente(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">10 — Agendamento público</div>
+      <h2>Link para o Cliente Agendar</h2>
+      <p>Este painel roda dentro do Claude e não tem um endereço público fixo — por isso um link copiado daqui não abre para outras pessoas. A página de agendamento do cliente é um <strong>arquivo separado</strong>, pronto para você hospedar em qualquer lugar gratuito e ter um link de verdade.</p>
+    </div>
+    <div class="panel">
+      <h3>Como funciona</h3>
+      <div class="checklist-item"><div class="checklist-num">1</div><div><strong>Baixe o arquivo</strong><span>santobox-agendar.html — já vem com sua logo, cores, serviços e preços.</span></div></div>
+      <div class="checklist-item"><div class="checklist-num">2</div><div><strong>Edite o número de WhatsApp</strong><span>Abra o arquivo, troque BUSINESS_PHONE pelo WhatsApp do Santobox (linha bem no topo do script).</span></div></div>
+      <div class="checklist-item"><div class="checklist-num">3</div><div><strong>Hospede gratuitamente</strong><span>Arraste o arquivo em app.netlify.com/drop (sem cadastro) ou suba no GitHub Pages — você ganha um link público em segundos.</span></div></div>
+      <div class="checklist-item"><div class="checklist-num">4</div><div><strong>Compartilhe o link</strong><span>Esse sim funciona para qualquer cliente, em qualquer dispositivo.</span></div></div>
+    </div>
+    <div class="panel">
+      <h3>Como o cliente agenda</h3>
+      <p class="hint" style="font-size:12.5px;">O cliente preenche nome, carro, serviço e data direto na página. Ao enviar, abre o WhatsApp do Santobox já com a mensagem pronta — a equipe confirma o horário e cadastra o agendamento aqui no painel (aba Agendamento).</p>
+    </div>`;
+}
+
+/* ---------------- PUBLIC BOOKING PAGE (#agendar) ---------------- */
+async function renderPublicBooking(){
+  try{
+    const r = await window.storage.get('santobox-db', true);
+    if(r && r.value){ const stored = JSON.parse(r.value); DB = { ...DB, ...stored };
+      if(!DB.services || !DB.services.length) DB.services = DEFAULT_SERVICES;
+      if(!DB.extras || !DB.extras.length) DB.extras = DEFAULT_EXTRAS;
+      if(!DB.settings) DB.settings = {};
+    }
+  }catch(e){}
+  const serviceOptions = DB.services.map(s=>`<option value="${s.id}">${s.nome}</option>`).join('');
+  const extraRows = DB.extras.map(ex=>`
+    <div class="extra-row"><input type="checkbox" class="ex-check" data-id="${ex.id}" data-price="${ex.preco}"><span class="ex-name">${ex.nome}</span><span class="ex-price">${brl(ex.preco)}</span></div>`).join('');
+
+  document.getElementById('root').innerHTML = `
+  <div class="pub-wrap"><div class="pub-card">
+    <div class="pub-head">
+      ${logoBadgeHTML()}
+      <h1>SANTOBOX</h1>
+      <p>✦ agende sua lavagem em poucos segundos ✦</p>
+    </div>
+    <form id="form-pub">
+      <div class="panel grid grid-2">
+        <div class="field"><label>Seu nome</label><input name="nome" required></div>
+        <div class="field"><label>Telefone (WhatsApp)</label><input name="telefone" required placeholder="(61) 90000-0000"></div>
+        <div class="field"><label>Carro (modelo)</label><input name="carro" required></div>
+        <div class="field"><label>Placa</label><input name="placa" required style="text-transform:uppercase"></div>
+        <div class="field"><label>Cor</label><input name="cor" required></div>
+        <div class="field"><label>Porte</label><select name="porte" required>${PORTES.map(p=>`<option>${p}</option>`).join('')}</select></div>
+        <div class="field"><label>Data desejada</label><input type="date" name="data" required value="${fmtDate(new Date())}"></div>
+        <div class="field"><label>Hora desejada</label><input type="time" name="hora" required value="09:00"></div>
+        <div class="field" style="grid-column:1/-1"><label>Serviço</label><select name="servico" id="pub-servico" required>${serviceOptions}</select></div>
+      </div>
+      <div class="panel"><h3>Mimos adicionais</h3><div class="extras-list">${extraRows}</div></div>
+      <div class="panel grid grid-2">
+        <div class="field"><label>Observações</label><textarea name="observacoes" placeholder="Algo que devemos saber?"></textarea></div>
+        <div class="field"><label>Foto do veículo (opcional)</label><input type="file" name="foto" id="pub-foto" accept="image/*"></div>
+      </div>
+      <div class="panel">
+        <div class="total-strip"><span class="label">Valor estimado</span><span class="value"><span>R$</span> <span id="pub-total">0,00</span></span></div>
+        <button class="btn btn-primary btn-block" type="submit" style="margin-top:14px;">Enviar agendamento</button>
+      </div>
+    </form>
+    <div id="pub-success" style="display:none"></div>
+  </div></div>`;
+
+  function recalc(){
+    const serv = DB.services.find(s=>s.id===document.getElementById('pub-servico').value);
+    const porte = document.querySelector('[name=porte]').value;
+    let total = serv? (serv.precos[porte]||0) : 0;
+    document.querySelectorAll('.ex-check:checked').forEach(c=> total += Number(c.dataset.price));
+    document.getElementById('pub-total').textContent = total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  }
+  document.querySelectorAll('.ex-check, [name=porte], #pub-servico').forEach(el=> el.addEventListener('change', recalc));
+  recalc();
+
+  document.getElementById('form-pub').onsubmit = async(e)=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const serv = DB.services.find(s=>s.id===f.get('servico'));
+    const extrasSel = [...document.querySelectorAll('.ex-check:checked')].map(c=> DB.extras.find(x=>x.id===c.dataset.id));
+    let total = serv? (serv.precos[f.get('porte')]||0) : 0; extrasSel.forEach(x=> total += x.preco);
+
+    const fotoFile = document.getElementById('pub-foto').files[0];
+    const finish = async (fotoData)=>{
+      try{ const r = await window.storage.get('santobox-db', true); if(r && r.value) DB = { ...DB, ...JSON.parse(r.value) }; }catch(err){}
+      let cliente = DB.clients.find(c=> c.telefone === f.get('telefone'));
+      if(!cliente){ cliente = { id:uid(), nome:f.get('nome'), telefone:f.get('telefone'), carro:f.get('carro'), placa:f.get('placa').toUpperCase(), cor:f.get('cor'), criado:new Date().toISOString() }; DB.clients.unshift(cliente); }
+      DB.appointments.unshift({
+        id:uid(), clienteId:cliente.id, clienteNome:cliente.nome, clienteTel:cliente.telefone,
+        data:f.get('data'), hora:f.get('hora'), servicoNome:serv? serv.nome:'', porte:f.get('porte'),
+        extras: extrasSel.map(x=>x.nome), colaboradores:[], valor:total, pago:false,
+        observacoes:f.get('observacoes')||'', foto:fotoData||'', origem:'cliente', clube:false,
+      });
+      await window.storage.set('santobox-db', JSON.stringify(DB), true);
+
+      const resumo = `Olá! Gostaria de agendar no *Santobox* 🚗✨\n\nNome: ${f.get('nome')}\nCarro: ${f.get('carro')} (${f.get('cor')}) — placa ${f.get('placa').toUpperCase()}\nServiço: ${serv? serv.nome:''}${extrasSel.length? ' + '+extrasSel.map(x=>x.nome).join(', '):''}\nPorte: ${f.get('porte')}\nData/Hora desejada: ${brDate(f.get('data'))} às ${f.get('hora')}\nValor estimado: ${brl(total)}\n${f.get('observacoes')? 'Obs: '+f.get('observacoes'):''}`;
+      const bizTel = (DB.settings.businessPhone||'').replace(/\D/g,'');
+
+      document.getElementById('form-pub').style.display='none';
+      const succ = document.getElementById('pub-success');
+      succ.style.display='block';
+      succ.innerHTML = `<div class="panel pub-success">
+        <div class="ok-badge">✓</div>
+        <h3 style="border:none;">Agendamento enviado!</h3>
+        <p class="hint">Confirme pelo WhatsApp para garantir seu horário.</p>
+        ${bizTel? `<button class="btn btn-primary" id="pub-whats" style="margin-top:14px;">Confirmar no WhatsApp</button>` : `<p class="hint" style="color:#ff8b8f;">O Santobox ainda não configurou o WhatsApp — seu pedido já ficou salvo no painel.</p>`}
+      </div>`;
+      if(bizTel) document.getElementById('pub-whats').onclick = ()=> window.open(`https://wa.me/55${bizTel}?text=${encodeURIComponent(resumo)}`, '_blank');
+    };
+    if(fotoFile){ const reader = new FileReader(); reader.onload = ()=> finish(reader.result); reader.readAsDataURL(fotoFile); }
+    else finish('');
+  };
+}
+
+/* ---------------- 11. EQUIPE ---------------- */
+function renderEquipe(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">11 — Time do box</div>
+      <h2>Equipe</h2>
+      <p>Colaboradores disponíveis para vincular a cada serviço executado.</p>
+    </div>
+    <div class="panel">
+      <form id="form-staff" style="display:flex; gap:10px;"><input name="nome" placeholder="Nome do colaborador" required style="flex:1;"><button class="btn btn-primary" type="submit">Adicionar</button></form>
+      <div class="divider"></div><div id="lista-staff"></div>
+    </div>`;
+  drawStaff();
+  document.getElementById('form-staff').onsubmit = async(e)=>{
+    e.preventDefault(); const f = new FormData(e.target);
+    if(!DB.staff.includes(f.get('nome'))) DB.staff.push(f.get('nome'));
+    await save(); toast('Colaborador adicionado.'); e.target.reset(); drawStaff();
+  };
+}
+function drawStaff(){
+  const el = document.getElementById('lista-staff');
+  if(!DB.staff.length){ el.innerHTML = `<div class="empty">Nenhum colaborador cadastrado.</div>`; return; }
+  el.innerHTML = DB.staff.map(s=>`<div class="checklist-item"><div style="flex:1"><strong>${s}</strong></div><button class="btn-icon" data-del="${s}">✕</button></div>`).join('');
+  el.querySelectorAll('[data-del]').forEach(b=> b.onclick = async()=>{ DB.staff = DB.staff.filter(s=>s!==b.dataset.del); await save(); drawStaff(); });
+}
+
+/* ---------------- 12. CONFIGURAÇÕES ---------------- */
+function renderConfig(){
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div class="eyebrow">12 — Ajustes gerais</div>
+      <h2>Configurações</h2>
+      <p>Dados usados nas mensagens e no link de agendamento do cliente. O painel já é compartilhado — envie o link da barra de endereço para operadores e caixa; todos verão os mesmos dados.</p>
+    </div>
+    <div class="panel">
+      <h3>Dados do negócio</h3>
+      <form id="form-config" class="grid grid-2">
+        <div class="field"><label>WhatsApp do Santobox (só números, com DDD)</label><input name="businessPhone" value="${DB.settings.businessPhone||''}" placeholder="61900000000"></div>
+        <div class="field"><label>Link de avaliação no Google</label><input name="linkAvaliacao" value="${DB.settings.linkAvaliacao||''}" placeholder="https://g.page/..."></div>
+        <div class="field" style="grid-column:1/-1"><label>Endereço da unidade</label><input name="endereco" value="${DB.settings.endereco||''}" placeholder="Ex: Quadra X, Bloco Y — Brasília/DF"></div>
+        <div style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Salvar configurações</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Compartilhar com a equipe</h3>
+      <p class="hint">Envie o link deste painel (sem #agendar) para os operadores e para quem opera o caixa. Como os dados são compartilhados, qualquer pessoa que abrir o link vê clientes, agenda e caixa atualizados em tempo real.</p>
+      <div style="display:flex; gap:10px; margin-top:10px;"><input id="link-painel" value="${location.href.split('#')[0]}" readonly style="font-family:var(--mono);"><button class="btn btn-ghost" id="copy-painel">Copiar link</button></div>
+    </div>`;
+  document.getElementById('form-config').onsubmit = async(e)=>{
+    e.preventDefault(); const f = new FormData(e.target);
+    DB.settings = { businessPhone:f.get('businessPhone'), linkAvaliacao:f.get('linkAvaliacao'), endereco:f.get('endereco') };
+    await save(); toast('Configurações salvas.');
+  };
+  document.getElementById('copy-painel').onclick = async()=>{
+    try{ await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Link copiado.'); }catch(e){ toast('Não foi possível copiar.'); }
+  };
+}
+
+load();
+</script>
+</body>
+</html>
